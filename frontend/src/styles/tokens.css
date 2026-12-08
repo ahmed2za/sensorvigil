@@ -1,0 +1,52 @@
+/*
+ * Design tokens, after the ISA-101 "high-performance HMI" idea:
+ * normal operation is drawn in calm greys, and colour is reserved for
+ * conditions that need an operator. Each alarm colour is paired with a
+ * shape, so colour is never the only signal.
+ */
+:root {
+  /* surfaces */
+  --bg: #e9ebe8;
+  --panel: #f6f7f5;
+  --panel-sunken: #eff1ee;
+  --line: #d3d8d4;
+  --line-strong: #b9c0bb;
+
+  /* text: all pairs meet WCAG AA on --panel */
+  --ink: #1c2320;
+  --ink-2: #3a4440;
+  --muted: #5f6964;
+
+  /* data */
+  --trace: #2f3a36;
+  --band: #dde3df;
+
+  /* conditions */
+  --caution: #d4a017;
+  --caution-ink: #6b4f00;
+  --caution-wash: #fbf0cf;
+  --alarm: #c2331f;
+  --alarm-ink: #9e2414;
+  --alarm-wash: #f8e0db;
+  --live: #2f7d4f;
+
+  /* type */
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-md: 0.875rem;
+  --text-lg: 1rem;
+  --text-xl: 1.25rem;
+
+  /* space and shape */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --radius-panel: 4px;
+  --radius-control: 2px;
+
+  --focus: 0 0 0 2px var(--panel), 0 0 0 4px var(--ink);
+}

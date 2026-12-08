@@ -1,0 +1,548 @@
+/* Layout and components. Greys carry the normal state; colour appears only when something is wrong. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--font-sans);
+  font-size: 100%;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  font-size: var(--text-md);
+  line-height: 1.45;
+}
+
+h1,
+h2 {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.unit {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.empty {
+  margin: 0;
+  padding: var(--s4) 0;
+  color: var(--muted);
+}
+
+/* ------------------------------------------------------------------ shell */
+
+.shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: var(--s5);
+  padding: var(--s3) var(--s4);
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s2);
+}
+
+.brand svg {
+  width: 18px;
+  height: 18px;
+  align-self: center;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.brand h1 {
+  font-size: var(--text-lg);
+}
+
+.brand__sub {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.summary {
+  display: flex;
+  gap: var(--s4);
+  margin: 0 0 0 auto;
+}
+
+.summary div {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s2);
+}
+
+.summary dt {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.summary dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.summary--alarm dd {
+  color: var(--alarm-ink);
+}
+
+.connection {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin: 0;
+  min-width: 7.5rem;
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+
+.connection__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--muted);
+}
+
+.connection--live .connection__dot {
+  background: var(--live);
+  border-color: var(--live);
+}
+
+.connection--offline {
+  color: var(--caution-ink);
+}
+
+.connection--offline .connection__dot {
+  border-color: var(--caution);
+}
+
+/* ------------------------------------------------------------------ grid */
+
+.layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22rem;
+  grid-template-areas:
+    "devices alarms"
+    "trend alarms";
+  grid-template-rows: auto 1fr;
+  gap: var(--s3);
+  padding: var(--s3);
+}
+
+.panel {
+  min-width: 0;
+  padding: var(--s3) var(--s4) var(--s4);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+}
+
+.panel h2 {
+  font-size: var(--text-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+  margin-bottom: var(--s3);
+}
+
+.panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  margin-bottom: var(--s3);
+}
+
+.panel__head h2 {
+  margin: 0;
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-md);
+  color: var(--ink);
+}
+
+.panel--devices {
+  grid-area: devices;
+  overflow-x: auto;
+}
+
+.panel--trend {
+  grid-area: trend;
+  align-self: start;
+}
+
+.panel--alarms {
+  grid-area: alarms;
+  overflow-y: auto;
+  max-height: calc(100vh - 5rem);
+}
+
+@media (max-width: 1100px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "devices" "alarms" "trend";
+    grid-template-rows: none;
+  }
+
+  .panel--alarms {
+    max-height: 24rem;
+  }
+}
+
+@media (max-width: 720px) {
+  .topbar {
+    flex-wrap: wrap;
+    gap: var(--s3);
+  }
+
+  .summary {
+    margin: 0;
+    order: 3;
+    width: 100%;
+  }
+
+  .connection {
+    margin-left: auto;
+    min-width: 0;
+  }
+}
+
+/* ------------------------------------------------------------------ controls */
+
+.button {
+  padding: var(--s1) var(--s3);
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--panel-sunken);
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s3);
+  background: var(--alarm-wash);
+  border-left: 3px solid var(--alarm);
+}
+
+.notice p {
+  margin: 0;
+}
+
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+}
+
+.segmented button {
+  padding: var(--s1) var(--s3);
+  background: var(--panel);
+  border: 0;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.segmented button + button {
+  border-left: 1px solid var(--line-strong);
+}
+
+.segmented button:hover {
+  background: var(--panel-sunken);
+}
+
+.segmented button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--panel);
+}
+
+/* ------------------------------------------------------------------ status mark */
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--text-sm);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.status__shape {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  fill: currentColor;
+}
+
+.status--offline .status__shape {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+
+.status--alarm {
+  color: var(--alarm-ink);
+  font-weight: 600;
+}
+
+.status--caution {
+  color: var(--caution-ink);
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ device table */
+
+.devices {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.devices th,
+.devices td {
+  padding: var(--s2) var(--s3);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.devices thead th {
+  font-weight: 500;
+  color: var(--muted);
+  border-bottom-color: var(--line-strong);
+}
+
+.devices .num {
+  text-align: right;
+}
+
+.devices tbody th {
+  font-weight: 400;
+}
+
+.devices__row {
+  cursor: pointer;
+}
+
+.devices__row:hover {
+  background: var(--panel-sunken);
+}
+
+.devices__row.is-selected {
+  background: var(--band);
+  box-shadow: inset 3px 0 0 var(--ink);
+}
+
+.devices__row--offline td,
+.devices__row--offline .devices__name {
+  color: var(--muted);
+}
+
+.devices__name {
+  padding: 0;
+  background: none;
+  border: 0;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.cell--alarm {
+  background: var(--alarm-wash);
+  color: var(--alarm-ink);
+  font-weight: 500;
+}
+
+.cell--caution {
+  background: var(--caution-wash);
+  color: var(--caution-ink);
+  font-weight: 500;
+}
+
+.sparkline {
+  display: block;
+  width: 96px;
+  height: 22px;
+  fill: none;
+  stroke: var(--trace);
+  stroke-width: 1.25;
+}
+
+.sparkline--empty {
+  border-bottom: 1px dashed var(--line-strong);
+}
+
+/* ------------------------------------------------------------------ trend chart */
+
+.chart {
+  display: block;
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.chart--empty {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  background: var(--panel-sunken);
+  border-radius: var(--radius-control);
+}
+
+.chart__band rect {
+  fill: var(--band);
+}
+
+.chart__band text {
+  fill: var(--muted);
+}
+
+.chart__grid line {
+  stroke: var(--line);
+}
+
+.chart__grid text,
+.chart__unit {
+  fill: var(--muted);
+}
+
+.chart__trace {
+  fill: none;
+  stroke: var(--trace);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.chart__marks rect {
+  fill: var(--alarm);
+  stroke: var(--panel);
+  stroke-width: 1;
+}
+
+/* ------------------------------------------------------------------ alarm list */
+
+.alarms {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.alarm + .alarm {
+  border-top: 1px solid var(--line);
+}
+
+.alarm__body {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: var(--s2) var(--s2);
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.alarm__body:hover {
+  background: var(--panel-sunken);
+}
+
+.alarm__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.alarm__head time {
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.alarm__what {
+  font-size: var(--text-sm);
+}
+
+.alarm__what strong {
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+
+.alarm__why {
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.alarm--cleared .alarm__what {
+  color: var(--ink-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

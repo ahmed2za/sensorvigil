@@ -1,0 +1,44 @@
+{
+  "name": "sensorvigil-dashboard",
+  "private": true,
+  "version": "2.0.0",
+  "description": "SensorVigil dashboard: live IoT fleet monitor in the ISA-101 high-performance HMI style",
+  "author": "Ahmed Mutaz",
+  "license": "MIT",
+  "keywords": [
+    "iot",
+    "dashboard",
+    "hmi",
+    "isa-101",
+    "react",
+    "typescript",
+    "real-time",
+    "monitoring"
+  ],
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "typecheck": "tsc -b",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ahmed2za/sensorvigil.git",
+    "directory": "frontend"
+  }
+}
