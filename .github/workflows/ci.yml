@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - name: Lint
+        run: |
+          uv run ruff check . ../simulator
+          uv run ruff format --check . ../simulator
+      - name: Type check
+        run: uv run mypy
+      - name: Test
+        run: uv run pytest --cov --cov-report=xml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: backend/coverage.xml
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Type check
+        run: npm run typecheck
+      - name: Test
+        run: npm test
+      - name: Build
+        run: npx vite build
+
+  smoke:
+    # Boots the whole stack and checks telemetry flows simulator -> MQTT -> backend -> PostgreSQL.
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    env:
+      POSTGRES_PASSWORD: ci-password
+      ADMIN_TOKEN: ci-admin-token
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build -d
+      - name: Wait for telemetry
+        run: |
+          for i in $(seq 1 45); do
+            count=$(curl -fsS localhost:8000/api/stats | python3 -c "import sys,json; print(json.load(sys.stdin)['readings'])" || echo 0)
+            echo "readings: $count"
+            [ "$count" -gt 0 ] && exit 0
+            sleep 2
+          done
+          exit 1
+      - name: Metrics are exposed
+        run: curl -fsS localhost:8000/metrics | grep sensorvigil_readings_ingested_total
+      - name: Dashboard is served
+        run: curl -fsS localhost:8000/ | grep -q '<div id="root">'
+      - if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down -v

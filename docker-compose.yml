@@ -1,0 +1,59 @@
+# Full stack: broker + database + backend + simulated sensor fleet.
+#   cp .env.example .env    # then set real secrets
+#   docker compose up --build
+# Dashboard http://localhost:8000 · API docs http://localhost:8000/docs · metrics http://localhost:8000/metrics
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    ports:
+      - "1883:1883"
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: sensorvigil
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: sensorvigil
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sensorvigil"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://sensorvigil:${POSTGRES_PASSWORD}@db:5432/sensorvigil
+      ADMIN_TOKEN: ${ADMIN_TOKEN:?set ADMIN_TOKEN in .env}
+      MQTT_ENABLED: "true"
+      MQTT_HOST: mosquitto
+      FRONTEND_DIST: /srv/dashboard
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      mosquitto:
+        condition: service_started
+
+  simulator:
+    build: ./simulator
+    environment:
+      SIM_TRANSPORT: mqtt
+      API_URL: http://backend:8000
+      ADMIN_TOKEN: ${ADMIN_TOKEN}
+      MQTT_HOST: mosquitto
+      SIM_DEVICES: "6"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  pgdata:
