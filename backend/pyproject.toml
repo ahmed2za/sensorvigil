@@ -1,0 +1,73 @@
+[project]
+name = "sensorvigil"
+version = "2.0.0"
+description = "Real-time IoT telemetry platform with streaming anomaly detection: MQTT, FastAPI, PostgreSQL"
+keywords = ["iot", "mqtt", "telemetry", "anomaly-detection", "fastapi", "monitoring", "time-series", "z-score"]
+license = "MIT"
+authors = [{ name = "Ahmed Mutaz", email = "ahmedmutaz612@gmail.com" }]
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.124",
+    "uvicorn[standard]>=0.38",
+    "sqlalchemy>=2.0.45",
+    "alembic>=1.17",
+    "psycopg[binary]>=3.3",
+    "paho-mqtt>=2.1",
+    "pydantic-settings>=2.12",
+    "prometheus-client>=0.23",
+]
+
+[project.urls]
+Homepage = "https://github.com/ahmed2za/sensorvigil"
+Issues = "https://github.com/ahmed2za/sensorvigil/issues"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0",
+    "pytest-cov>=7.0",
+    "httpx>=0.28",
+    "mypy>=1.19",
+    "ruff>=0.14",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sensorvigil"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+
+[tool.coverage.run]
+source = ["sensorvigil"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+skip_covered = true
+exclude_also = ["if TYPE_CHECKING:"]
+
+[tool.mypy]
+strict = true
+packages = ["sensorvigil"]
+mypy_path = "src"
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["paho.*"]
+ignore_missing_imports = true
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "N", "RUF", "S", "PT", "RET"]
+ignore = ["S101"]  # asserts are used for internal invariants
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106"]  # fake tokens in tests
